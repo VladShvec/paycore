@@ -2,6 +2,12 @@
 
 MVP only synthetic data and simulated PSP. This is a design baseline, not regulatory certification.
 
+## Merchant trust boundary
+
+Merchant API credentials are server-side only, scoped to tenant and operation, stored as hashes where verification permits, rotated and revocable; signing/PSP keys are references to managed secrets. Tenant identity is derived from verified credentials and propagated through authenticated internal calls, never trusted directly from a request body. Enforce object-level authorization for each resource, tenant-scoped DB queries, caches, events, replay and operator access. Separate merchant and operator permissions; audit support access and credential changes. Test same resource ID/key across tenants, forged tenant headers, cross-tenant reads/writes, webhook misdelivery and event replay.
+
+Hosted checkout keeps PAN/CVV outside PayCore and Tirg.lv backends; no card data in logs, events or databases. PCI scope and provider obligations must still be assessed. Merchant webhooks use TLS and HMAC over timestamp and exact raw body, stable event IDs, key rotation, replay window and durable merchant dedup. Register and verify endpoints; deny private/link-local/reserved addresses and unsafe redirects; revalidate DNS/IP at connection time and restrict egress to mitigate SSRF. Incoming provider callbacks use provider-specific signature verification and verified provider account/reference mapping, not untrusted merchant claims.
+
 ## Assets and trust boundaries
 
 Assets: monetary state, credentials, signing keys, payment status, audit trail, availability. Boundaries: public client/Gateway, internal service network, per-service database roles, Kafka topics, external PSP/notification systems, operator access and CI/CD supply chain. Internal network is not trusted by default.

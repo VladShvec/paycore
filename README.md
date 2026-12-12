@@ -1,8 +1,8 @@
 # PayCore
 
-**A production-oriented digital wallet and payment processing platform built with Go.**
+**A multi-tenant payment orchestration and digital wallet platform built with Go.**
 
-PayCore is a distributed financial platform designed to explore scalable microservices, reliable event-driven communication, transactional consistency, and production-grade backend engineering.
+PayCore is a distributed financial platform designed for merchant-integrated payment processing, reliable event-driven communication and transactional consistency. Tirg.lv is the intended first merchant. All financial operations offered by Tirg.lv will be initiated and tracked through PayCore; authorized external payment providers execute real money movement. Current development remains simulator-only.
 
 ## Architecture
 
@@ -18,11 +18,17 @@ The platform follows the following architectural principles:
 - Double-entry Accounting
 - Multi-module Monorepo
 
+Merchant integration design: [Tirg.lv integration and launch gates](docs/architecture/merchant-integration.md).
+
 ### System Design
 
 ```mermaid
 flowchart TD
-    Client --> Gateway[API Gateway]
+    Client --> Tirg[Tirg.lv Backend]
+    Tirg --> Gateway[API Gateway]
+    Gateway --> Merchant[Merchant Service]
+    Webhook[Webhook Service] --> Tirg
+    Kafka --> Webhook
 
     Gateway --> Identity[Identity Service]
     Gateway --> Wallet[Wallet Service]
@@ -53,6 +59,11 @@ The diagram represents the target architecture. Services and infrastructure are 
 ## Core Features
 
 Planned platform capabilities:
+
+- Merchant onboarding, tenant isolation and scoped API credentials
+- Hosted checkout, signed merchant webhooks and payment status API
+- Merchant-specific payment methods, routing, fees and settlement reconciliation
+- Operator administration and dispute management
 
 - User authentication and authorization
 - Multi-currency digital wallets
@@ -140,6 +151,8 @@ The project structure evolves incrementally. Directories are introduced when the
 | Service | Responsibility |
 |---|---|
 | Gateway | Public API and request routing |
+| Merchant | Merchant registry, scoped credentials and commercial configuration |
+| Webhook | Durable signed outbound merchant event delivery |
 | Identity | Authentication and authorization |
 | Wallet | Wallet lifecycle management |
 | Ledger | Financial accounting and balance management |
@@ -392,6 +405,10 @@ Commit messages are free-form. Pull request descriptions are optional; code revi
 - [ ] Phase 08 — Supporting Services
 - [ ] Phase 09 — Production Engineering
 - [ ] Phase 10 — High-load & Distributed System Design
+- [ ] Phase 11 — Merchant API, Checkout & Multi-tenancy completion (PAY-101–110)
+- [ ] Phase 12 — Real PSP & Tirg.lv Integration (PAY-111–120)
+
+Tenant-aware identity, contracts, persistence, ledger invariants and authorization are mandatory in earlier phases; Phase 11 completes merchant-facing features, not retrofits isolation.
 
 Track development progress in [GitHub Issues](https://github.com/VladShvec/paycore/issues).
 
@@ -399,4 +416,4 @@ Track development progress in [GitHub Issues](https://github.com/VladShvec/payco
 
 **Under active development — Phase 1: Production & Microservices Foundation.**
 
-PayCore is an educational, production-oriented engineering project. It does not process real financial transactions and is not intended for use as a regulated financial platform.
+PayCore is currently an educational, production-oriented engineering project using simulated funds. Real-money use for Tirg.lv is a future objective conditional on legal, provider, security, operational and reconciliation readiness. PayCore must not assume custody of customer funds or provide regulated services without the required authorization.

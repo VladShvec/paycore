@@ -14,3 +14,7 @@ Design baselines for PAY-002. Changes require a new ADR and a supersession link;
 - [ADR-0010 — Central financial transaction boundary](0010-financial-transaction-boundary.md)
 - [ADR-0011 — Contract versioning](0011-contract-versioning.md)
 - [ADR-0012 — Observability and security baseline](0012-observability-security.md)
+
+- [ADR-0013 — Tenant isolation](0013-tenant-isolation.md)
+- [ADR-0014 — Merchant payment orchestration and funds boundary](0014-merchant-payment-orchestration.md)
+- [ADR-0015 — Merchant webhooks](0015-merchant-webhooks.md)

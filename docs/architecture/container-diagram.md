@@ -5,11 +5,26 @@ Target topology; each named application is an independently deployable Go servic
 ```mermaid
 flowchart TB
   C["Customer / Operator"]
+  T["Tirg.lv backend · merchant"]
+  B["Customer browser"]
+  B -->|Orders| T
+  B -->|Hosted checkout| X
   X["PSP simulator"]
   Y["Notification provider"]
   subgraph PC["PayCore boundary"]
     G["Gateway · Go / REST"]
     I["Identity · Go"]
+    MC["Merchant · Go"]
+    WH["Webhook · Go"]
+    MCD[("merchant_db")]
+    WHD[("webhook_db")]
+    MC --> MCD
+    WH --> WHD
+    G -->|gRPC auth and configuration| MC
+    P -->|gRPC merchant policy snapshot| MC
+    MC -->|merchant configuration events| K
+    K -->|merchant payment facts| WH
+    WH -->|gRPC endpoint configuration| MC
     W["Wallet · Go"]
     L["Ledger · Go"]
     P["Payment · Go"]
@@ -36,6 +51,8 @@ flowchart TB
     G --> RC
     P -->|gRPC: choose route| R
     R -->|gRPC: advisory policy| M
+    M -->|versioned hard policy| K
+    K -->|apply policy| L
     W -->|commands| K
     K -->|provision / block / close| L
     L -->|results| K
@@ -59,10 +76,12 @@ flowchart TB
     Q --> QD
     A --> AD
   end
-  C -->|HTTPS REST| G
+  C -->|Authorized operator / standalone sandbox API| G
+  T -->|Merchant HTTPS API| G
+  WH -->|Signed HTTPS webhooks| T
   V -->|HTTPS| X
   X -->|authenticated callback via dedicated ingress| V
   N -->|HTTPS| Y
 ```
 
-All database nodes are PostgreSQL; each service has separate runtime and migration roles. Redis is optional and non-authoritative. Outbox workers publish from service-owned databases; consumers record Inbox and business effects in one local transaction. Gateway has no business database. Provider callback ingress authenticates independently from user JWT ingress. Observability uses OpenTelemetry, Prometheus, Grafana and planned trace/log backends. Deployment details and actual service discovery follow later tasks. See [communication matrix](communication.md) for individual contracts and failure behavior.
+All database nodes are PostgreSQL; each service has separate runtime and migration roles. Redis is optional and non-authoritative. Outbox workers publish from service-owned databases; consumers record Inbox and business effects in one local transaction. Gateway has no business database. Provider callback ingress authenticates independently from user JWT ingress. Observability uses OpenTelemetry, Prometheus, Grafana and planned trace/log backends. Deployment details and actual service discovery follow later tasks. Merchant and Webhook services are planned, not yet deployed. Provider selection and all business messages carry authenticated tenant scope; tenant-specific provider configuration is resolved by Provider. See [communication matrix](communication.md) for individual contracts and failure behavior.
