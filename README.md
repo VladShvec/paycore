@@ -299,8 +299,8 @@ make build
 Build individual services:
 
 ```bash
-make build-gateway
-make build-ledger
+make -C services/gateway build
+make -C services/ledger build
 ```
 
 Compiled binaries are stored in the corresponding service's `bin/` directory.
@@ -310,13 +310,13 @@ Compiled binaries are stored in the corresponding service's `bin/` directory.
 Run the Gateway:
 
 ```bash
-./services/gateway/bin/gateway
+./services/gateway/bin/gateway-server
 ```
 
 Run the Ledger:
 
 ```bash
-./services/ledger/bin/ledger
+./services/ledger/bin/ledger-server
 ```
 
 ### Testing
