@@ -21,6 +21,7 @@ flowchart TB
     MC --> MCD
     WH --> WHD
     G -->|gRPC auth and configuration| MC
+    P -->|gRPC merchant policy snapshot| MC
     MC -->|merchant configuration events| K
     K -->|merchant payment facts| WH
     WH -->|gRPC endpoint configuration| MC
@@ -50,6 +51,8 @@ flowchart TB
     G --> RC
     P -->|gRPC: choose route| R
     R -->|gRPC: advisory policy| M
+    M -->|versioned hard policy| K
+    K -->|apply policy| L
     W -->|commands| K
     K -->|provision / block / close| L
     L -->|results| K
