@@ -9,11 +9,15 @@ flowchart LR
   P["PayCore · software system"]
   S["PSP simulator · external system"]
   N["Notification provider · external system (planned)"]
-  U -->|HTTPS REST: wallets and payments| P
+  T["Tirg.lv · first merchant system"]
+  U -->|Listings and orders| T
+  T -->|Authenticated merchant HTTPS API| P
+  P -->|Signed payment webhooks| T
+  U -->|Hosted checkout redirect| S
   A -->|HTTPS REST: policies and investigation| P
   P -->|HTTPS: submit and query attempts| S
   S -->|Authenticated HTTPS callback| P
   P -->|HTTPS: deliver notifications| N
 ```
 
-The PSP simulator owns its own external transaction state; it must emulate timeout-after-success, duplicate and reordered callbacks. Notification delivery is secondary and must never determine financial success. No databases or internal packages are shown at this level.
+Tirg.lv does not initiate provider operations directly. Hosted checkout may redirect the customer to a provider; this is not a separate merchant payment integration. Live providers are future external systems subject to approval. The PSP simulator owns its own external transaction state; it must emulate timeout-after-success, duplicate and reordered callbacks. Notification delivery is secondary and must never determine financial success. No databases or internal packages are shown at this level.

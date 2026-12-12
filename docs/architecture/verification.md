@@ -22,3 +22,7 @@ Documentation-only review against Issue #2. This records design reasoning, not p
 ## Deferred implementation checks
 
 No Go code, migrations, protobuf, infrastructure or runtime tests are added by PAY-002. Actual package graph, SQL enforcement, latency, fault recovery, security and CI are verified when implemented. Mermaid diagrams are textual design artifacts; rendering in GitHub should be inspected separately. NFR numbers, wallet lifecycle policy, retry budgets and aggregate candidates are initial decisions subject to review through ADRs.
+
+## Merchant architecture addendum
+
+Design checks: [tenant ownership](data-ownership.md), [merchant integration](merchant-integration.md), [tenant isolation ADR](../adr/0013-tenant-isolation.md), [orchestration ADR](../adr/0014-merchant-payment-orchestration.md), [webhook ADR](../adr/0015-merchant-webhooks.md). Walk through checkout, duplicate merchant request, provider timeout, refund, duplicate/out-of-order webhook, cross-tenant access and settlement discrepancy. No live provider or runtime isolation tests performed. PAY-003 remains process configuration only; merchant-specific configuration is runtime domain data, not environment variables.

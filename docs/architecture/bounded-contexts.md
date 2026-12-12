@@ -4,6 +4,8 @@ A bounded context defines the meaning and ownership of a domain model. Service b
 
 | Context / classification | Responsibility and candidate aggregates / value objects | Commands / queries | Published facts |
 |---|---|---|---|
+| Merchant / core | Merchant, Credential, MerchantCustomerMapping, FeePolicy, WebhookEndpoint; MerchantID | RegisterMerchant, RotateCredential, UpdateConfiguration / GetMerchant | MerchantConfigured, CredentialRevoked |
+| Webhook / supporting | SubscriptionDelivery, DeliveryAttempt; EventID | DeliverMerchantEvent, ReplayDelivery / GetDelivery | WebhookDelivered |
 | Identity / generic | User, Session; UserID, Role | Register, Authenticate, RevokeSession / GetUser | UserRegistered, SessionRevoked |
 | Wallet / core | Wallet; WalletID, CurrencyCode, LifecycleStatus | CreateWallet, BlockWallet, CloseWallet / ListWallets | WalletActivated, WalletBlocked, WalletClosed |
 | Ledger / core | Account, Journal, Hold; Money, Currency, EntrySide | ProvisionAccount, Transfer, Reserve, Capture, Release, Credit, Reverse / GetBalance, GetJournal | AccountProvisioned, TransferCompleted, FundsReserved, FundsCaptured, FundsReleased, DepositPosted |
@@ -14,6 +16,10 @@ A bounded context defines the meaning and ownership of a domain model. Service b
 | Reconciliation / supporting | ReconciliationRun, Discrepancy; ExternalReference | StartRun, ResolveDiscrepancy / ListDiscrepancies | DiscrepancyDetected, DiscrepancyResolved |
 | Notification / generic | Delivery; Channel, Destination | Deliver, RetryDelivery / GetDelivery | NotificationDelivered |
 | Audit / supporting | AuditRecord; ActorID, CorrelationID | RecordAudit / QueryAudit | AuditRecorded (only if needed; no feedback loop) |
+
+## Tenant context
+
+Merchant owns the tenant registry, credential scopes, customer-reference mapping, provider eligibility and commercial fee configuration. Payment stores immutable applied policy/fee snapshots. Routing owns routing policies per merchant; Limits owns merchant-specific limit definitions; Provider owns provider connections, credentials references and external attempts; Webhook owns delivery attempts, not payment state. Every merchant-facing aggregate is tenant-scoped. A merchant customer is distinct from a platform operator or standalone sandbox identity. Cross-merchant transfers are outside scope.
 
 ## Context map
 

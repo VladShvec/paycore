@@ -3,6 +3,8 @@
 | Service | Authoritative records | Store |
 |---|---|---|
 | Gateway | None; ephemeral rate counters only | Optional Redis |
+| Merchant | Merchant registry, scoped API credentials, external customer mappings, allowed provider references, commercial fee policy, webhook endpoint configuration | merchant_db |
+| Webhook | Tenant event delivery and retry state | webhook_db |
 | Identity | Users, credentials, roles, sessions | identity_db |
 | Wallet | Wallet ID, owner, currency, lifecycle workflow | wallet_db |
 | Ledger | Accounts, account operation eligibility, journals, entries, balances, holds, enforced financial counters, financial idempotency | ledger_db |
@@ -15,6 +17,10 @@
 | Audit | Append-only audit projection | audit_db |
 
 Only the owner writes its data. No cross-service SQL, joins, foreign keys or shared runtime DB credentials. Read via RPC or derived projections; projections identify their version and may be stale. PostgreSQL instances may be shared locally with distinct databases and roles. Ledger monetary state and hard limit enforcement remain in one ACID boundary.
+
+## Tenant isolation
+
+All merchant-owned rows, including accounts, journals, entries, holds, payments, attempts, idempotency, outbox/inbox, policies, reconciliation and audit, carry non-null merchant_id. Global operator and registry records are explicitly separate. Use composite foreign keys and unique constraints including merchant_id; globally unique IDs do not authorize access. Repository methods require explicit tenant scope; enforce tenant predicates on reads, writes, locks and joins. PostgreSQL row-level security may add defense in depth only after connection-pool and migration-role tests; not a substitute for scope checks. Shared DB per service remains the initial deployment, not DB per tenant. Tenant ID derives from verified credentials and trusted service context, never caller-selected body/header alone. Ledger journals and accounts cannot span merchants in MVP, including clearing and fee accounts; provider-level aggregate reconciliation is a separate scoped operator operation. No cross-tenant cache entries or idempotency collisions. Tenant lifecycle and policy changes must not invalidate obligations already created.
 
 ## Wallet eligibility protocol
 

@@ -70,3 +70,7 @@ Wallet creates PENDING wallet + ProvisionAccount outbox. Ledger dedups on stable
 | Deposit PSP confirmed success | idempotent credit, then payment success | credit before verified external result |
 
 DLQ is an operational exception queue, not a terminal financial state. Reconciliation corrections are authorized compensating commands, not direct DB writes.
+
+## Merchant checkout and delivery
+
+Tirg.lv creates an order and sends a stable merchant-scoped payment key. PayCore persists intent before calling Provider; on timeout Tirg.lv polls or retries the same key. A browser success redirect is not proof of payment. Verified provider success plus required Ledger posting produces PaymentSucceeded, committed with outbox. Webhook persists delivery and retries the same event ID after timeout; Tirg.lv verifies signature, tenant, order ID, amount/currency and event status, then atomically deduplicates and fulfills once. Out-of-order events use version/status reconciliation. If merchant endpoint is unavailable, payment remains succeeded and delivery remains pending; no second debit. Two merchants using identical external order IDs or idempotency keys cannot read or mutate each other's payments. Refund timeout remains pending and consumes refundable capacity until confirmed. Settlement discrepancy is quarantined and investigated; no automatic balance edit.
