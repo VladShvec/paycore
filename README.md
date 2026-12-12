@@ -6,6 +6,8 @@ PayCore is a distributed financial platform designed to explore scalable microse
 
 ## Architecture
 
+Detailed design: [Architecture documentation](docs/architecture/overview.md) · [Architecture Decision Records](docs/adr/README.md).
+
 The platform follows the following architectural principles:
 
 - Microservices Architecture
@@ -376,7 +378,7 @@ Feature branches follow the convention:
 feature/pay-XXX-description
 ```
 
-Pull Requests must reference the corresponding GitHub Issue and describe implementation decisions, trade-offs, and verification results.
+Commit messages are free-form. Pull request descriptions are optional; code review and acceptance criteria remain mandatory.
 
 ## Roadmap
 
